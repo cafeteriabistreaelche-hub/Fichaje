@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fichaje Bistrea</title>
+<meta name="theme-color" content="#2a1810">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fichaje">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<style>
+:root{color-scheme:light dark;--bg:#fff;--ink:#1d1512;--mute:#6b5f59;--line:#e7dfda;--soft:#f6f1ee;--band:#2a1810;--bandink:#f7efe9;--in:#1f8a5b;--out:#c8402a;--acc:#e0a050}
+@media(prefers-color-scheme:dark){:root{--bg:#14100e;--ink:#f3ece8;--mute:#a89a93;--line:#33291f;--soft:#1e1814}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,system-ui,sans-serif;overflow-x:clip}
+[hidden]{display:none!important}
+.pad{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+.wrap{max-width:760px;margin:0 auto}
+.top{background:var(--band);color:var(--bandink);padding-top:calc(env(safe-area-inset-top) + 18px);padding-bottom:22px}
+.brand{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-weight:600}
+.brand span{color:#cbb8ad;font-weight:400;font-size:14px}
+.clock{font:800 clamp(64px,19vw,120px)/1 -apple-system,system-ui,sans-serif;letter-spacing:-.03em;margin:16px 0 4px;font-variant-numeric:tabular-nums}
+.clock small{font-size:.38em;color:var(--acc);margin-left:6px}
+.date{color:#cbb8ad;font-size:17px}
+.who{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:20px}
+.who button{font:600 18px inherit;font-family:inherit;padding:14px 12px;border-radius:12px;border:2px solid #5a3a2b;background:#3a2419;color:var(--bandink);text-align:left;cursor:pointer;min-height:68px}
+.who button i{display:block;font-style:normal;font-weight:400;font-size:13px;color:#cbb8ad;margin-top:2px}
+.who button i.on{color:#7fd6a8}
+.flash{min-height:24px;margin-top:12px;color:#f3d9b4;font-weight:500}
+.empty{color:#cbb8ad;margin:0}
+nav{display:flex;gap:2px;border-bottom:1px solid var(--line);overflow-x:auto;background:var(--bg)}
+nav button{font:600 15px inherit;font-family:inherit;background:none;border:0;border-bottom:3px solid transparent;padding:14px 10px;color:var(--mute);cursor:pointer;white-space:nowrap}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--acc)}
+section{padding-block:22px 48px}
+h2{font:700 26px/1.1 inherit;font-family:inherit;letter-spacing:-.02em;margin:0 0 6px}
+h3{font-size:17px;margin:26px 0 8px}
+.sub{color:var(--mute);margin:0 0 18px;font-size:15px}
+.ev{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.ev b{font-variant-numeric:tabular-nums;font-size:18px}
+.tag{font-size:13px;font-weight:600;padding:3px 9px;border-radius:99px;color:#fff;white-space:nowrap}
+.tag.in{background:var(--in)}.tag.out{background:var(--out)}
+.note{color:var(--mute);font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:14px}
+.row>*{flex:1 1 140px}
+label{display:grid;gap:4px;font-size:14px;font-weight:500;color:var(--mute)}
+input,select{font:16px inherit;font-family:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px;width:100%}
+.btn{font:600 16px inherit;font-family:inherit;padding:11px 18px;border-radius:10px;border:0;background:var(--ink);color:var(--bg);cursor:pointer;min-height:44px}
+.btn.ghost{background:var(--soft);color:var(--ink)}
+.btn.del{background:none;color:var(--out);padding:6px 10px;min-height:36px;font-size:14px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.tot{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:20px}
+.tot div{background:var(--soft);border-radius:12px;padding:14px}
+.tot b{display:block;font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;color:var(--mute);font-weight:500;font-size:13px;padding:8px 6px;border-bottom:1px solid var(--line)}
+td{padding:10px 6px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;vertical-align:top}
+td.w{white-space:nowrap}
+.warn{color:var(--out);font-weight:600}
+.msg{font-size:14px;color:var(--mute);margin-top:8px;min-height:20px}
+.emp{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;padding:12px 14px;background:var(--soft);border-radius:10px;margin-bottom:8px}
+.emp small{color:var(--mute);display:block}
+.lock{background:var(--soft);border-radius:12px;padding:18px;text-align:center}
+.ov{position:fixed;inset:0;background:rgba(20,12,8,.72);display:grid;place-items:center;z-index:10;padding:16px}
+.sheet{background:var(--bg);color:var(--ink);border-radius:18px;padding:22px;width:min(360px,100%);text-align:center}
+.sheet h2{font-size:22px}
+.dots{display:flex;justify-content:center;gap:12px;margin:14px 0 18px}
+.dots span{width:14px;height:14px;border-radius:50%;border:2px solid var(--mute)}
+.dots span.f{background:var(--ink);border-color:var(--ink)}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.keys button{font:600 26px inherit;font-family:inherit;height:62px;border-radius:14px;border:0;background:var(--soft);color:var(--ink);cursor:pointer}
+.keys button:active{background:var(--line)}
+.sheet .err{color:var(--out);min-height:22px;font-weight:600;margin-top:10px}
+.sheet .btn{width:100%;margin-top:10px}
+.big{font-size:20px;padding:16px;min-height:60px}
+.go-in{background:var(--in);color:#fff}.go-out{background:var(--out);color:#fff}
+#print{display:none}
+@media(max-width:600px){table{font-size:13px}th,td{padding:7px 4px}}
+@media print{
+  body>*:not(#print){display:none!important}
+  #print{display:block;color:#000;background:#fff;font:12px/1.4 -apple-system,sans-serif}
+  #print .pg{page-break-after:always;padding:10mm}
+  #print h1{font-size:18px;margin:0 0 4px}
+  #print table{font-size:12px}#print th,#print td{border-bottom:1px solid #999;color:#000;padding:4px}
+  #print .firmas{display:flex;gap:40px;margin-top:40px}#print .firmas div{flex:1;border-top:1px solid #000;padding-top:4px}
+}
+</style>
+</head>
+<body>
+<header class="top pad"><div class="wrap">
+  <div class="brand">Cafetería Bistrea <span>Registro de jornada</span></div>
+  <div class="clock" id="clock">--:--</div>
+  <div class="date" id="date"></div>
+  <div class="who" id="who"></div>
+  <div class="flash" id="flash" aria-live="polite"></div>
+</div></header>
+
+<nav class="pad" role="tablist">
+  <button role="tab" data-t="hoy" aria-selected="true">Hoy</button>
+  <button role="tab" data-t="mes" aria-selected="false">Mes</button>
+  <button role="tab" data-t="mano" aria-selected="false">A mano y vacaciones</button>
+  <button role="tab" data-t="pers" aria-selected="false">Personal</button>
+  <button role="tab" data-t="copia" aria-selected="false">Copia</button>
+</nav>
+
+<main class="pad"><div class="wrap">
+<section id="t-hoy">
+  <h2>Fichajes de hoy</h2>
+  <p class="sub">Cada persona ficha con su PIN. Todo se guarda en este móvil y funciona sin internet.</p>
+  <div id="hoyList"></div>
+</section>
+
+<section id="t-lock" hidden>
+  <div class="lock">
+    <h2>Zona del encargado</h2>
+    <p class="sub" id="lockTxt">Introduce tu PIN de encargado.</p>
+    <button class="btn" id="unlock">Entrar</button>
+  </div>
+</section>
+
+<section id="t-mes" hidden>
+  <h2>Informe del mes</h2>
+  <p class="sub">Horas por día y persona.</p>
+  <div class="row">
+    <label>Mes<input type="month" id="mesSel"></label>
+    <label>Persona<select id="mesEmp"></select></label>
+  </div>
+  <div class="btns">
+    <button class="btn ghost" id="csv">Descargar para Excel</button>
+    <button class="btn ghost" id="imprimir">Imprimir para firmar</button>
+    <button class="btn ghost" id="bloq">Bloquear</button>
+  </div>
+  <div class="tot" id="tot"></div>
+  <div class="scroll"><table><thead><tr><th>Día</th><th>Persona</th><th>Entrada</th><th>Salida</th><th>Horas</th><th></th></tr></thead><tbody id="mesBody"></tbody></table></div>
+  <div class="msg" id="mesMsg"></div>
+  <div id="mesAus"></div>
+</section>
+
+<section id="t-mano" hidden>
+  <h2>Añadir un turno a mano</h2>
+  <p class="sub">Para meses anteriores o si alguien olvidó fichar. Queda marcado como «a mano».</p>
+  <form id="fMano">
+    <div class="row">
+      <label>Persona<select id="mEmp" required></select></label>
+      <label>Día<input type="date" id="mDia" required></label>
+    </div>
+    <div class="row">
+      <label>Entrada<input type="time" id="mIn" required></label>
+      <label>Salida<input type="time" id="mOut" required></label>
+    </div>
+    <div class="row"><label>Nota<input id="mNota" placeholder="Opcional"></label></div>
+    <button class="btn" type="submit">Guardar turno</button>
+    <div class="msg" id="manoMsg" aria-live="polite"></div>
+  </form>
+  <h2 style="margin-top:36px">Vacaciones y ausencias</h2>
+  <p class="sub">Esos días salen en el informe y en la hoja para firmar, y la persona aparece «de vacaciones» en la pantalla de fichar.</p>
+  <form id="fAus">
+    <div class="row">
+      <label>Persona<select id="aEmp" required></select></label>
+      <label>Motivo<select id="aMot"><option>Vacaciones</option><option>Festivo</option><option>Baja</option><option>Asuntos propios</option><option>Otro</option></select></label>
+    </div>
+    <div class="row">
+      <label>Desde<input type="date" id="aDes" required></label>
+      <label>Hasta<input type="date" id="aHas" required></label>
+    </div>
+    <button class="btn" type="submit">Guardar</button>
+    <div class="msg" id="ausMsg" aria-live="polite"></div>
+  </form>
+  <div id="ausList"></div>
+</section>
+
+<section id="t-pers" hidden>
+  <h2>Personal</h2>
+  <p class="sub">Cada persona tiene su PIN de 4 cifras, que solo debe saber ella. El horario sirve para avisar si alguien ficha antes de su turno y sale en la hoja para firmar.</p>
+  <form id="fEmp">
+    <div class="row">
+      <label>Nombre<input id="eNom" required maxlength="40"></label>
+      <label>PIN (4 cifras)<input id="ePin" required inputmode="numeric" pattern="[0-9]{4}" maxlength="4"></label>
+      <label>Entra a las<input type="time" id="eHora"></label>
+      <label>Sale a las<input type="time" id="eSal"></label>
+    </div>
+    <button class="btn" type="submit">Añadir</button>
+  </form>
+  <div class="msg" id="empMsg"></div>
+  <div id="empList"></div>
+  <h3>Tu PIN de encargado</h3>
+  <form id="fAdm" class="row">
+    <label>PIN nuevo (4 cifras)<input id="aPin" required inputmode="numeric" pattern="[0-9]{4}" maxlength="4"></label>
+    <button class="btn ghost" type="submit">Cambiar</button>
+  </form>
+  <div class="msg" id="admMsg"></div>
+</section>
+
+<section id="t-copia" hidden>
+  <h2>Copia de seguridad</h2>
+  <p class="sub">Los fichajes solo están en este móvil. Descarga una copia cada mes y guárdala en Archivos o mándatela por correo. Si cambias de móvil, la cargas aquí.</p>
+  <div class="btns">
+    <button class="btn" id="bk">Descargar copia</button>
+    <label class="btn ghost" style="display:inline-flex;align-items:center;color:var(--ink)">Cargar copia<input type="file" id="rs" accept=".json,application/json" hidden></label>
+  </div>
+  <div class="msg" id="bkMsg"></div>
+</section>
+</div></main>
+
+<div class="ov" id="ov" hidden><div class="sheet" id="sheet"></div></div>
+<div id="print"></div>
+
+<script>
+{
+const KEY='fichaje-bistrea-v1';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const p2=n=>String(n).padStart(2,'0');
+const hm=ts=>{const d=new Date(ts);return p2(d.getHours())+':'+p2(d.getMinutes())};
+const ymd=ts=>{const d=new Date(ts);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
+const dur=ms=>{const m=Math.round(ms/60000);return Math.floor(m/60)+' h '+p2(m%60)};
+const startDay=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime();
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+let S={emps:[],fich:[],aus:[],adminPin:null};
+try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(S,JSON.parse(raw))}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){alertMsg('No se pudo guardar en el móvil. Libera espacio y vuelve a intentarlo.');return false}}
+if(!Array.isArray(S.aus))S.aus=[];
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+let unlocked=false,tab='hoy',pendingDel=null;
+const ADMIN_TABS=['mes','mano','pers','copia'];
+
+function tick(){const n=new Date();$('clock').innerHTML=hm(n)+'<small>'+p2(n.getSeconds())+'</small>';$('date').textContent=n.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
+tick();setInterval(tick,1000);
+const now=new Date();$('mesSel').value=now.getFullYear()+'-'+p2(now.getMonth()+1);$('mDia').value=ymd(now.getTime());$('aDes').value=$('aHas').value=ymd(now.getTime());
+
+const active=()=>S.emps.filter(e=>e.activo!==false).sort((a,b)=>a.nombre.localeCompare(b.nombre));
+const empOf=id=>S.emps.find(e=>e.id===id);
+const nameOf=id=>(empOf(id)||{}).nombre||'Sin nombre';
+function lastOf(id){let l=null;S.fich.forEach(f=>{if(f.emp===id&&(!l||f.ts>l.ts))l=f});return l}
+function alertMsg(t){$('flash').textContent=t}
+
+/* ---------- Pestañas ---------- */
+function showTab(t){
+  tab=t;
+  document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x.dataset.t===t));
+  const locked=ADMIN_TABS.includes(t)&&!unlocked;
+  ['hoy','mes','mano','pers','copia'].forEach(k=>$('t-'+k).hidden=locked||k!==t);
+  $('t-lock').hidden=!locked;
+  $('lockTxt').textContent=S.adminPin?'Introduce tu PIN de encargado.':'Primera vez: elige un PIN de encargado de 4 cifras.';
+  $('unlock').textContent=S.adminPin?'Entrar':'Crear PIN';
+  renderAll();
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
+$('unlock').onclick=()=>{
+  if(!S.adminPin){pinPad('Elige tu PIN de encargado',p=>{pinPad('Repite el PIN',q=>{if(p!==q)return 'No coinciden. Empieza otra vez.';S.adminPin=p;save();unlocked=true;closeOv();showTab(tab)})});return}
+  pinPad('PIN de encargado',p=>{if(p!==S.adminPin)return 'PIN incorrecto';unlocked=true;closeOv();showTab(tab)});
+};
+$('bloq').onclick=()=>{unlocked=false;showTab('hoy')};
+
+/* ---------- Teclado de PIN ---------- */
+function closeOv(){$('ov').hidden=true;$('sheet').innerHTML=''}
+$('ov').onclick=e=>{if(e.target===$('ov'))closeOv()};
+function pinPad(title,onDone){
+  let v='';
+  const sh=$('sheet');
+  sh.innerHTML='<h2>'+esc(title)+'</h2><div class="dots" id="dots"></div><div class="keys">'+[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>k===''?'<span></span>':'<button data-k="'+k+'">'+k+'</button>').join('')+'</div><div class="err" id="perr"></div><button class="btn ghost" id="pc">Cancelar</button>';
+  const dots=()=>$('dots').innerHTML=[0,1,2,3].map(i=>'<span class="'+(i<v.length?'f':'')+'"></span>').join('');
+  dots();$('ov').hidden=false;
+  $('pc').onclick=closeOv;
+  sh.querySelectorAll('.keys button').forEach(b=>b.onclick=()=>{
+    const k=b.dataset.k;$('perr').textContent='';
+    if(k==='⌫'){v=v.slice(0,-1);dots();return}
+    if(v.length>=4)return;v+=k;dots();
+    if(v.length===4){const r=onDone(v);if(typeof r==='string'){$('perr').textContent=r;v='';setTimeout(dots,150)}}
+  });
+}
+
+/* ---------- Fichar ---------- */
+function renderWho(){
+  const a=active();
+  if(!a.length){$('who').innerHTML='<p class="empty">Entra en «Personal» para añadir a tu equipo.</p>';return}
+  $('who').innerHTML=a.map(e=>{const l=lastOf(e.id);const on=l&&l.tipo==='entrada';
+    const au=ausHoy(e.id);
+    return '<button data-id="'+esc(e.id)+'">'+esc(e.nombre)+'<i class="'+(on?'on':'')+'">'+(on?'Trabajando desde '+hm(l.ts):au?esc(au.motivo)+' hoy':l?'Última salida '+hm(l.ts):'Sin fichar')+'</i></button>'}).join('');
+  $('who').querySelectorAll('button').forEach(b=>b.onclick=()=>startPunch(b.dataset.id));
+}
+function startPunch(id){
+  const e=empOf(id);if(!e)return;
+  pinPad(e.nombre+', tu PIN',p=>{
+    if(p!==e.pin)return 'PIN incorrecto';
+    const l=lastOf(id),tipo=l&&l.tipo==='entrada'?'salida':'entrada';
+    if(tipo==='entrada'&&e.entrada){
+      const [h,m]=e.entrada.split(':').map(Number);const n=new Date();const turno=new Date(n.getFullYear(),n.getMonth(),n.getDate(),h,m).getTime();
+      if(n.getTime()<turno){earlyWarn(e,turno);return}
+    }
+    confirmPunch(e,tipo);
+  });
+}
+function earlyWarn(e,turno){
+  $('sheet').innerHTML='<h2>Tu turno empieza a las '+hm(turno)+'</h2><p class="sub">Ficha cuando empieces a trabajar. Si ya estás trabajando, ficha ahora.</p><button class="btn ghost big" id="w1">Esperar</button><button class="btn big go-in" id="w2">Ya estoy trabajando, fichar</button>';
+  $('w1').onclick=closeOv;$('w2').onclick=()=>confirmPunch(e,'entrada');
+}
+function confirmPunch(e,tipo){
+  $('sheet').innerHTML='<h2>'+esc(e.nombre)+'</h2><p class="sub">Son las '+hm(Date.now())+'</p><button class="btn big '+(tipo==='entrada'?'go-in':'go-out')+'" id="cf">Fichar '+tipo+'</button><button class="btn ghost" id="cx">Cancelar</button>';
+  $('cx').onclick=closeOv;
+  $('cf').onclick=()=>{const ts=Date.now();S.fich.push({id:uid(),emp:e.id,tipo,ts,manual:false});if(save())alertMsg((tipo==='entrada'?'Entrada':'Salida')+' de '+e.nombre+' a las '+hm(ts)+' ✓');closeOv();renderAll()};
+}
+
+function renderHoy(){
+  const t0=startDay(new Date());const h=S.fich.filter(f=>f.ts>=t0&&f.ts<t0+86400000).sort((a,b)=>b.ts-a.ts);
+  $('hoyList').innerHTML=h.length?h.map(f=>'<div class="ev"><b>'+hm(f.ts)+'</b><span>'+esc(nameOf(f.emp))+(f.manual?' <span class="note">· a mano</span>':'')+'</span><span class="tag '+(f.tipo==='entrada'?'in':'out')+'">'+(f.tipo==='entrada'?'Entrada':'Salida')+'</span></div>').join(''):'<p class="note">Nadie ha fichado todavía hoy.</p>';
+}
+
+/* ---------- Informe ---------- */
+function monthRange(){const [y,m]=$('mesSel').value.split('-').map(Number);return [new Date(y,m-1,1).getTime(),new Date(y,m,1).getTime()]}
+function shifts(list){
+  const by={};list.slice().sort((a,b)=>a.ts-b.ts).forEach(f=>{(by[f.emp]=by[f.emp]||[]).push(f)});
+  const out=[];
+  Object.keys(by).forEach(id=>{let open=null;by[id].forEach(f=>{
+    if(f.tipo==='entrada'){if(open)out.push({id,ein:open,eout:null});open=f}
+    else{if(open){out.push({id,ein:open,eout:f});open=null}else out.push({id,ein:null,eout:f})}
+  });if(open)out.push({id,ein:open,eout:null})});
+  return out.sort((a,b)=>(a.ein||a.eout).ts-(b.ein||b.eout).ts);
+}
+function monthShifts(){const [a,b]=monthRange();const who=$('mesEmp').value;return shifts(S.fich.filter(f=>f.ts>=a&&f.ts<b)).filter(s=>!who||s.id===who)}
+const isManual=s=>(s.ein&&s.ein.manual)||(s.eout&&s.eout.manual);
+const notaOf=s=>[s.ein,s.eout].filter(Boolean).map(x=>x.nota).filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i).join(' · ');
+function totals(sh){const t={};sh.forEach(s=>{if(s.ein&&s.eout)t[s.id]=(t[s.id]||0)+(s.eout.ts-s.ein.ts)});return t}
+function renderMes(){
+  const sh=monthShifts();const t=totals(sh);
+  $('tot').innerHTML=Object.keys(t).map(id=>'<div>'+esc(nameOf(id))+'<b>'+dur(t[id])+'</b></div>').join('');
+  $('mesBody').innerHTML=sh.map(s=>{const f=s.ein||s.eout;const key=(s.ein?s.ein.id:'')+'|'+(s.eout?s.eout.id:'');const n=notaOf(s);
+    return '<tr><td class="w">'+new Date(f.ts).toLocaleDateString('es-ES',{weekday:'short',day:'numeric'})+'</td><td>'+esc(nameOf(s.id))+(isManual(s)?'<div class="note">a mano'+(n?' · '+esc(n):'')+'</div>':'')+'</td><td class="w">'+(s.ein?hm(s.ein.ts):'<span class="warn">falta</span>')+'</td><td class="w">'+(s.eout?hm(s.eout.ts):'<span class="warn">falta</span>')+'</td><td class="w">'+(s.ein&&s.eout?dur(s.eout.ts-s.ein.ts):'—')+'</td><td><button class="btn del" data-k="'+esc(key)+'">'+(pendingDel===key?'¿Borrar?':'×')+'</button></td></tr>'}).join('');
+  $('mesMsg').textContent=sh.length?'':'No hay fichajes en este mes.';
+  const am=ausMes();$('mesAus').innerHTML=am.length?'<h3>Vacaciones y ausencias</h3>'+am.map(x=>'<div class="ev"><b>'+esc(nameOf(x.emp))+'</b><span>'+esc(ausTxt(x))+'</span><span></span></div>').join(''):'';
+  $('mesBody').querySelectorAll('.del').forEach(b=>b.onclick=()=>{
+    const k=b.dataset.k;if(pendingDel!==k){pendingDel=k;renderMes();return}
+    pendingDel=null;const ids=k.split('|').filter(Boolean);S.fich=S.fich.filter(f=>!ids.includes(f.id));save();renderAll();
+  });
+}
+$('mesSel').onchange=renderMes;$('mesEmp').onchange=renderMes;
+
+function download(name,text,type){
+  const blob=new Blob([text],{type});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+}
+$('csv').onclick=()=>{
+  const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+  const rows=[['Persona','Fecha','Entrada','Salida','Horas','Origen','Nota']].concat(monthShifts().map(s=>{const f=s.ein||s.eout;
+    return [nameOf(s.id),new Date(f.ts).toLocaleDateString('es-ES'),s.ein?hm(s.ein.ts):'',s.eout?hm(s.eout.ts):'',s.ein&&s.eout?((s.eout.ts-s.ein.ts)/3600000).toFixed(2).replace('.',','):'',isManual(s)?'a mano':'fichaje con PIN',notaOf(s)]}));
+  download('registro-jornada-'+$('mesSel').value+'.csv','﻿'+rows.map(r=>r.map(q).join(';')).join('\r\n'),'text/csv');
+};
+$('imprimir').onclick=()=>{
+  const all=monthShifts();const am=ausMes();const ids=[...new Set(all.map(s=>s.id).concat(am.map(x=>x.emp)))];
+  const mes=new Date(monthRange()[0]).toLocaleDateString('es-ES',{month:'long',year:'numeric'});
+  if(!ids.length){$('mesMsg').textContent='No hay nada que imprimir este mes.';return}
+  $('print').innerHTML=ids.map(id=>{const sh=all.filter(s=>s.id===id);const t=totals(sh)[id]||0;
+    return '<div class="pg"><h1>Registro de jornada · '+esc(mes)+'</h1><p>Empresa: Cafetería Bistrea · Persona trabajadora: <b>'+esc(nameOf(id))+'</b>'+((empOf(id)||{}).entrada?' · Horario: '+esc(empOf(id).entrada)+((empOf(id)||{}).salida?' a '+esc(empOf(id).salida):''):'')+'</p><table><thead><tr><th>Fecha</th><th>Entrada</th><th>Salida</th><th>Horas</th><th>Observaciones</th></tr></thead><tbody>'+
+    sh.map(s=>{const f=s.ein||s.eout;return '<tr><td>'+new Date(f.ts).toLocaleDateString('es-ES')+'</td><td>'+(s.ein?hm(s.ein.ts):'—')+'</td><td>'+(s.eout?hm(s.eout.ts):'—')+'</td><td>'+(s.ein&&s.eout?dur(s.eout.ts-s.ein.ts):'—')+'</td><td>'+(isManual(s)?'Anotado a mano':'')+(notaOf(s)?' '+esc(notaOf(s)):'')+'</td></tr>'}).join('')+
+    '</tbody></table><p><b>Total del mes: '+dur(t)+'</b></p>'+(am.filter(x=>x.emp===id).length?'<p><b>Vacaciones y ausencias:</b> '+am.filter(x=>x.emp===id).map(x=>esc(ausTxt(x))).join(' · ')+'</p>':'')+'<div class="firmas"><div>Firma de la empresa</div><div>Firma de la persona trabajadora</div></div></div>'}).join('');
+  window.print();
+};
+
+/* ---------- A mano ---------- */
+$('fMano').onsubmit=e=>{e.preventDefault();
+  const emp=$('mEmp').value,d=$('mDia').value,i=$('mIn').value,o=$('mOut').value,nota=$('mNota').value.trim();
+  if(!emp){$('manoMsg').textContent='Primero añade a alguien en «Personal».';return}
+  const [y,m,dd]=d.split('-').map(Number);const mk=t=>{const [h,mi]=t.split(':').map(Number);return new Date(y,m-1,dd,h,mi).getTime()};
+  let a=mk(i),b=mk(o);if(b<=a)b+=86400000;
+  S.fich.push({id:uid(),emp,tipo:'entrada',ts:a,manual:true,nota},{id:uid(),emp,tipo:'salida',ts:b,manual:true,nota});
+  if(save()){$('manoMsg').textContent='Guardado: '+nameOf(emp)+', '+new Date(a).toLocaleDateString('es-ES')+' de '+i+' a '+o+' ('+dur(b-a)+').';$('mIn').value='';$('mOut').value='';$('mNota').value=''}
+  renderAll();
+};
+
+/* ---------- Ausencias ---------- */
+const fd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const fdate=s=>fd(s).toLocaleDateString('es-ES',{day:'numeric',month:'short'});
+const days=a=>Math.round((fd(a.hasta)-fd(a.desde))/86400000)+1;
+function ausHoy(id){const t=ymd(Date.now());return S.aus.find(a=>a.emp===id&&a.desde<=t&&a.hasta>=t)}
+function ausMes(){const [a,b]=monthRange();const ini=ymd(a),fin=ymd(b-1);const who=$('mesEmp').value;return S.aus.filter(x=>x.desde<=fin&&x.hasta>=ini&&(!who||x.emp===who)).sort((x,y)=>x.desde.localeCompare(y.desde))}
+function ausTxt(x){return x.motivo+': '+(x.desde===x.hasta?fdate(x.desde):fdate(x.desde)+' al '+fdate(x.hasta))+' ('+days(x)+(days(x)===1?' día':' días')+')'}
+$('fAus').onsubmit=e=>{e.preventDefault();
+  const emp=$('aEmp').value,d=$('aDes').value,h=$('aHas').value,mot=$('aMot').value;
+  if(!emp){$('ausMsg').textContent='Primero añade a alguien en «Personal».';return}
+  if(h<d){$('ausMsg').textContent='La fecha «Hasta» va después de «Desde».';return}
+  const x={id:uid(),emp,desde:d,hasta:h,motivo:mot};S.aus.push(x);
+  if(save())$('ausMsg').textContent='Guardado: '+nameOf(emp)+', '+ausTxt(x)+'.';renderAll();
+};
+function renderAus(){
+  const l=S.aus.slice().sort((a,b)=>b.desde.localeCompare(a.desde)).slice(0,30);
+  $('ausList').innerHTML=l.length?'<h3>Últimas anotadas</h3>'+l.map(x=>'<div class="emp"><div><b>'+esc(nameOf(x.emp))+'</b><small>'+esc(ausTxt(x))+'</small></div><button class="btn del" data-id="'+esc(x.id)+'">Quitar</button></div>').join(''):'';
+  $('ausList').querySelectorAll('.del').forEach(b=>b.onclick=()=>{if(b.textContent!=='¿Seguro?'){b.textContent='¿Seguro?';return}S.aus=S.aus.filter(x=>x.id!==b.dataset.id);save();renderAll()});
+}
+
+/* ---------- Personal ---------- */
+function renderPers(){
+  const a=active();
+  $('empList').innerHTML=a.length?a.map(e=>'<div class="emp"><div><b>'+esc(e.nombre)+'</b><small>PIN ••••'+(e.entrada?' · horario '+esc(e.entrada)+(e.salida?' a '+esc(e.salida):''):'')+'</small></div><button class="btn del" data-id="'+esc(e.id)+'">Quitar</button>'+
+    '<div class="row" style="grid-column:1/-1;margin:0"><label>Entra<input type="time" value="'+esc(e.entrada||'')+'" data-h="'+esc(e.id)+'" data-f="entrada"></label><label>Sale<input type="time" value="'+esc(e.salida||'')+'" data-h="'+esc(e.id)+'" data-f="salida"></label></div></div>').join(''):'<p class="note">Todavía no hay nadie.</p>';
+  $('empList').querySelectorAll('.del').forEach(b=>b.onclick=()=>{
+    if(b.textContent!=='¿Seguro?'){b.textContent='¿Seguro?';return}
+    const e=empOf(b.dataset.id);e.activo=false;save();renderAll();
+  });
+  $('empList').querySelectorAll('[data-h]').forEach(inp=>inp.onchange=()=>{const e=empOf(inp.dataset.h);e[inp.dataset.f]=inp.value;save();renderAll()});
+}
+$('fEmp').onsubmit=e=>{e.preventDefault();
+  const n=$('eNom').value.trim(),p=$('ePin').value.trim(),h=$('eHora').value,hs=$('eSal').value;
+  if(!/^\d{4}$/.test(p)){$('empMsg').textContent='El PIN tiene que ser de 4 cifras.';return}
+  if(active().some(x=>x.pin===p)){$('empMsg').textContent='Ese PIN ya lo tiene otra persona.';return}
+  S.emps.push({id:uid(),nombre:n,pin:p,entrada:h,salida:hs,activo:true});
+  if(save()){$('empMsg').textContent=n+' añadida.';$('eNom').value='';$('ePin').value='';$('eHora').value='';$('eSal').value=''}
+  renderAll();
+};
+$('fAdm').onsubmit=e=>{e.preventDefault();const p=$('aPin').value.trim();if(!/^\d{4}$/.test(p)){$('admMsg').textContent='Tiene que ser de 4 cifras.';return}S.adminPin=p;if(save())$('admMsg').textContent='PIN cambiado.';$('aPin').value=''};
+
+/* ---------- Copia ---------- */
+$('bk').onclick=()=>{download('fichaje-bistrea-copia-'+ymd(Date.now())+'.json',JSON.stringify(S),'application/json');$('bkMsg').textContent='Copia descargada. Guárdala en Archivos o mándatela por correo.'};
+$('rs').onchange=()=>{
+  const f=$('rs').files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.emps)||!Array.isArray(d.fich))throw 0;
+    const have=new Set(S.fich.map(x=>x.id));d.fich.forEach(x=>{if(!have.has(x.id))S.fich.push(x)});
+    const he=new Set(S.emps.map(x=>x.id));d.emps.forEach(x=>{if(!he.has(x.id))S.emps.push(x)});
+    if(Array.isArray(d.aus)){const ha=new Set(S.aus.map(x=>x.id));d.aus.forEach(x=>{if(!ha.has(x.id))S.aus.push(x)})}
+    if(!S.adminPin&&d.adminPin)S.adminPin=d.adminPin;
+    save();$('bkMsg').textContent='Copia cargada: '+d.fich.length+' fichajes revisados.';renderAll()}
+    catch(e){$('bkMsg').textContent='Ese archivo no es una copia válida.'}};
+  r.readAsText(f);$('rs').value='';
+};
+
+function renderAll(){
+  renderWho();renderHoy();
+  const o=active().map(e=>'<option value="'+esc(e.id)+'">'+esc(e.nombre)+'</option>').join('');
+  const v=$('mesEmp').value;$('mesEmp').innerHTML='<option value="">Todas</option>'+o;$('mesEmp').value=v;
+  const w=$('mEmp').value;$('mEmp').innerHTML=o;if(w)$('mEmp').value=w;
+  const z=$('aEmp').value;$('aEmp').innerHTML=o;if(z)$('aEmp').value=z;
+  if(unlocked){renderMes();renderPers();renderAus()}
+}
+showTab('hoy');
+setInterval(()=>{if(tab==='hoy')renderHoy()},60000);
+}
+</script>
+</body>
+</html>
