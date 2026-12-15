@@ -78,6 +78,8 @@ td.w{white-space:nowrap}
 .big{font-size:20px;padding:16px;min-height:60px}
 .go-in{background:var(--in);color:#fff}.go-out{background:var(--out);color:#fff}
 #print{display:none}
+.admbar{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--soft);border-radius:12px;padding:10px 14px;margin-top:12px;font-weight:600;font-size:15px}
+.admbar .btn{padding:9px 14px;min-height:40px;font-size:15px}
 @media(max-width:600px){table{font-size:13px}th,td{padding:7px 4px}}
 @media print{
   body>*:not(#print){display:none!important}
@@ -105,6 +107,7 @@ td.w{white-space:nowrap}
   <button role="tab" data-t="pers" aria-selected="false">Personal</button>
   <button role="tab" data-t="copia" aria-selected="false">Copia</button>
 </nav>
+<div class="pad" id="admBar" hidden><div class="wrap admbar"><span>Zona del encargado abierta</span><button class="btn" id="admClose">Guardar y cerrar</button></div></div>
 
 <main class="pad"><div class="wrap">
 <section id="t-hoy">
@@ -131,7 +134,6 @@ td.w{white-space:nowrap}
   <div class="btns">
     <button class="btn ghost" id="csv">Descargar para Excel</button>
     <button class="btn ghost" id="imprimir">Imprimir para firmar</button>
-    <button class="btn ghost" id="bloq">Bloquear</button>
   </div>
   <div class="tot" id="tot"></div>
   <div class="scroll"><table><thead><tr><th>Día</th><th>Persona</th><th>Entrada</th><th>Salida</th><th>Horas</th><th></th></tr></thead><tbody id="mesBody"></tbody></table></div>
@@ -174,7 +176,7 @@ td.w{white-space:nowrap}
 
 <section id="t-pers" hidden>
   <h2>Personal</h2>
-  <p class="sub">Cada persona tiene su PIN de 4 cifras, que solo debe saber ella. El horario sirve para avisar si alguien ficha antes de su turno y sale en la hoja para firmar.</p>
+  <p class="sub">Cada persona tiene su PIN de 4 cifras, que solo debe saber ella. Puedes corregir el nombre y el horario de cada una aquí mismo. El horario sirve para avisar si alguien ficha antes de su turno y sale en la hoja para firmar.</p>
   <form id="fEmp">
     <div class="row">
       <label>Nombre<input id="eNom" required maxlength="40"></label>
@@ -242,11 +244,13 @@ function alertMsg(t){$('flash').textContent=t}
 
 /* ---------- Pestañas ---------- */
 function showTab(t){
+  if(t==='hoy')unlocked=false;
   tab=t;
   document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x.dataset.t===t));
   const locked=ADMIN_TABS.includes(t)&&!unlocked;
   ['hoy','mes','mano','pers','copia'].forEach(k=>$('t-'+k).hidden=locked||k!==t);
   $('t-lock').hidden=!locked;
+  $('admBar').hidden=!(unlocked&&ADMIN_TABS.includes(t));
   $('lockTxt').textContent=S.adminPin?'Introduce tu PIN de encargado.':'Primera vez: elige un PIN de encargado de 4 cifras.';
   $('unlock').textContent=S.adminPin?'Entrar':'Crear PIN';
   renderAll();
@@ -256,7 +260,9 @@ $('unlock').onclick=()=>{
   if(!S.adminPin){pinPad('Elige tu PIN de encargado',p=>{pinPad('Repite el PIN',q=>{if(p!==q)return 'No coinciden. Empieza otra vez.';S.adminPin=p;save();unlocked=true;closeOv();showTab(tab)})});return}
   pinPad('PIN de encargado',p=>{if(p!==S.adminPin)return 'PIN incorrecto';unlocked=true;closeOv();showTab(tab)});
 };
-$('bloq').onclick=()=>{unlocked=false;showTab('hoy')};
+function lockAdmin(){unlocked=false;showTab('hoy')}
+$('admClose').onclick=()=>{save();lockAdmin();alertMsg('Cambios guardados. Zona del encargado cerrada.')};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&unlocked)lockAdmin()});
 
 /* ---------- Teclado de PIN ---------- */
 function closeOv(){$('ov').hidden=true;$('sheet').innerHTML=''}
@@ -397,12 +403,12 @@ function renderAus(){
 function renderPers(){
   const a=active();
   $('empList').innerHTML=a.length?a.map(e=>'<div class="emp"><div><b>'+esc(e.nombre)+'</b><small>PIN ••••'+(e.entrada?' · horario '+esc(e.entrada)+(e.salida?' a '+esc(e.salida):''):'')+'</small></div><button class="btn del" data-id="'+esc(e.id)+'">Quitar</button>'+
-    '<div class="row" style="grid-column:1/-1;margin:0"><label>Entra<input type="time" value="'+esc(e.entrada||'')+'" data-h="'+esc(e.id)+'" data-f="entrada"></label><label>Sale<input type="time" value="'+esc(e.salida||'')+'" data-h="'+esc(e.id)+'" data-f="salida"></label></div></div>').join(''):'<p class="note">Todavía no hay nadie.</p>';
+    '<div class="row" style="grid-column:1/-1;margin:0"><label style="flex:1 1 100%">Nombre<input value="'+esc(e.nombre)+'" data-h="'+esc(e.id)+'" data-f="nombre" maxlength="40"></label><label>Entra<input type="time" value="'+esc(e.entrada||'')+'" data-h="'+esc(e.id)+'" data-f="entrada"></label><label>Sale<input type="time" value="'+esc(e.salida||'')+'" data-h="'+esc(e.id)+'" data-f="salida"></label></div></div>').join(''):'<p class="note">Todavía no hay nadie.</p>';
   $('empList').querySelectorAll('.del').forEach(b=>b.onclick=()=>{
     if(b.textContent!=='¿Seguro?'){b.textContent='¿Seguro?';return}
     const e=empOf(b.dataset.id);e.activo=false;save();renderAll();
   });
-  $('empList').querySelectorAll('[data-h]').forEach(inp=>inp.onchange=()=>{const e=empOf(inp.dataset.h);e[inp.dataset.f]=inp.value;save();renderAll()});
+  $('empList').querySelectorAll('[data-h]').forEach(inp=>inp.onchange=()=>{const e=empOf(inp.dataset.h);let v=inp.value;if(inp.dataset.f==='nombre'){v=v.trim();if(!v){inp.value=e.nombre;return}}e[inp.dataset.f]=v;save();renderAll();$('empMsg').textContent='Guardado.'});
 }
 $('fEmp').onsubmit=e=>{e.preventDefault();
   const n=$('eNom').value.trim(),p=$('ePin').value.trim(),h=$('eHora').value,hs=$('eSal').value;
